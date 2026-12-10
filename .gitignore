@@ -25,3 +25,6 @@ npm-debug.log*
 # playwright / testes
 test-results/
 playwright-report/
+
+# screenshots do e2e
+shots/

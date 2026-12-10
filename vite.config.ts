@@ -8,6 +8,21 @@ import { fileURLToPath, URL } from 'node:url'
 const BASE = '/filmes/'
 
 export default defineConfig({
+  build: {
+    rolldownOptions: {
+      output: {
+        // bibliotecas em pedaços separados: o app carrega em paralelo e o cache dura mais entre versões
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/, priority: 30 },
+            { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/, priority: 20 },
+            { name: 'motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/, priority: 20 },
+            { name: 'query', test: /node_modules[\\/](@tanstack|idb-keyval)[\\/]/, priority: 20 },
+          ],
+        },
+      },
+    },
+  },
   base: BASE,
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
