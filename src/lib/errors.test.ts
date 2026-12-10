@@ -3,7 +3,7 @@ import { toAppError } from './errors'
 
 describe('toAppError', () => {
   it('login: senha errada, conta não confirmada e muitas tentativas', () => {
-    expect(toAppError({ message: 'Invalid login credentials', code: 'invalid_credentials', status: 400 })).toMatchObject({ message: 'E-mail ou senha incorretos.', kind: 'auth' })
+    expect(toAppError({ message: 'Invalid login credentials', code: 'invalid_credentials', status: 400 })).toMatchObject({ message: 'Usuário ou senha incorretos.', kind: 'auth' })
     expect(toAppError({ message: 'Email not confirmed', status: 400 }).message).toMatch(/não foi confirmada/)
     expect(toAppError({ message: 'Request rate limit reached', status: 429 }).message).toMatch(/Muitas tentativas/)
   })

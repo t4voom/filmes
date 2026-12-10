@@ -3,7 +3,7 @@
 O Supabase é o "back-end" do Pipoca: guarda as contas, listas, notas e faz as atualizações em tempo
 real. Tudo cabe no **plano grátis**. Separe uns 30 minutos. Você vai precisar de:
 
-- os e-mails de vocês dois (para criar as contas);
+- um usuário e uma senha para cada um de vocês;
 - a chave do TMDB (veja [SETUP-TMDB.md](./SETUP-TMDB.md));
 - um computador com [Node.js](https://nodejs.org) instalado (só para o passo 6).
 
@@ -56,43 +56,29 @@ npx supabase db push
 (`db push` pede a senha do banco do passo 1.)
 </details>
 
-## 3. Criar as duas contas (login com e-mail e senha)
+## 3. Criar as duas contas (usuário + senha)
 
-O Pipoca é só de vocês dois, então o login é por e-mail e senha, com as contas criadas por você
-aqui no painel. Ninguém mais consegue se cadastrar.
-
-1. No menu da esquerda, abra **Authentication** → **Users**.
-2. Clique em **Add user** → **Create new user** e preencha:
-   - **Email**: o seu e-mail
-   - **Password**: uma senha (mínimo 6 caracteres; anote no gerenciador de senhas do celular)
-   - Deixe marcado **Auto Confirm User**
-   - Clique em **Create user**.
-3. Repita para a conta dela (e-mail e senha dela).
-
-> 🔒 As senhas ficam só com vocês. Não mande senha para ninguém (nem para o Claude).
-
-## 4. Fechar o cadastro e ajustar o endereço
-
-1. **Authentication** → **Sign In / Providers** (em versões antigas: **Providers**):
-   - **Email** deve estar **ligado** (já vem ligado).
-   - Desligue **Allow new users to sign up** e clique em **Save**. Assim só as duas contas
-     que você criou conseguem entrar.
-2. **Authentication** → **URL Configuration**:
-   - **Site URL**: `https://t4voom.github.io/filmes/`
-   - Clique em **Save**.
-
-**Trocar a senha:** dentro do app, em **Configurações → Trocar senha**.
-
-**Esqueceu a senha?** No **SQL Editor**, rode (trocando o e-mail e a senha nova):
+O banco aceita **só 2 contas** (nem dá para criar uma 3ª) e o login é só **usuário + senha**.
+No **SQL Editor**, rode uma linha por pessoa (troque usuário, senha e nome):
 
 ```sql
-update auth.users
-set encrypted_password = extensions.crypt('SENHA-NOVA', extensions.gen_salt('bf'))
-where email = 'email.da.pessoa@exemplo.com';
+select criar_conta('ayne', 'senha-dela', 'Ayne');
+select criar_conta('seu-usuario', 'sua-senha', 'Seu nome');
 ```
 
-Deve aparecer **Success. 1 row affected**. Depois apague a query do editor (ela tem a senha) e,
-se quiser, troque de novo pelo app.
+- Usuário: letras minúsculas, números, ponto ou traço (sem espaço/acento). Senha: mínimo 4.
+- A 2ª conta já entra **sozinha** no casal da 1ª, sem código.
+- Depois apague a query do editor (ela tem as senhas).
+- Por baixo, o usuário vira um e-mail interno (`ayne@pipoca.local`) que nunca recebe nada.
+
+Em **Authentication → Sign In / Providers**, deixe **Allow new users to sign up** desligado → **Save**.
+
+**Trocar a senha:** no app, em **Configurações → Trocar senha** (mínimo 6), ou no SQL Editor
+(qualquer tamanho, inclusive se esqueceu):
+
+```sql
+select trocar_senha('ayne', 'senha-nova');
+```
 
 ## 5. Pegar a URL e a chave pública do projeto
 
@@ -164,21 +150,20 @@ O `login` abre o navegador para autorizar. Se o `deploy` reclamar de Docker, rod
 
 ### Conferindo
 
-Em **Edge Functions** a função `tmdb` deve aparecer como **Active**. Abra o app, entre com seu e-mail e senha e
+Em **Edge Functions** a função `tmdb` deve aparecer como **Active**. Abra o app, entre com seu usuário e senha e
 veja se a tela inicial carrega os pôsteres "Em alta". Problemas? Veja **Edge Functions → tmdb → Logs**.
 
 ## 7. Testar tudo
 
-1. Abra `https://t4voom.github.io/filmes/` no celular e entre com seu e-mail e senha.
-2. Crie o casal (Configurações → Casal ou na tela de boas-vindas) e mande o link/código para ela.
-3. Ela entra com a conta dela e usa o código. Pronto: vocês já estão pareados! 💑
+1. Abra `https://t4voom.github.io/filmes/` no celular e entre com seu usuário e senha.
+2. Ela entra com o usuário e a senha dela. Vocês já estão no mesmo casal! 💑
 
 ## Problemas comuns
 
 | Sintoma | O que fazer |
 |---|---|
-| "E-mail ou senha incorretos." | Confira o e-mail em **Authentication → Users**. Se esqueceu a senha, veja o fim do passo 4. |
-| "Essa conta ainda não foi confirmada" | Faltou marcar **Auto Confirm User** (passo 3). Nos **⋯** do usuário, confirme o e-mail. |
+| "Usuário ou senha incorretos." | Confira o usuário em **Authentication → Users** (aparece como `usuario@pipoca.local`). Esqueceu a senha? `select trocar_senha(...)` (passo 3). |
+| `so_duas_contas` ao criar conta | Já existem 2 contas. Apague a que sobrou em **Authentication → Users** e rode de novo. |
 | Site publicado diz "Supabase não configurado" | Faltam as variables do passo 5 ou não rodou o deploy de novo. |
 | "Não foi possível falar com o TMDB" | Secret `TMDB_API_KEY` faltando ou função não publicada (passo 6). |
 | Lista do casal não atualiza na hora | Confira em **Database → Publications → supabase_realtime** se as tabelas estão marcadas. |

@@ -13,6 +13,7 @@ const known: Record<string, { msg: string; kind: AppError['kind'] }> = {
   casal_cheio: { msg: 'Esse casal já está completo — um casal tem exatamente duas pessoas.', kind: 'invite' },
   ja_tem_casal: { msg: 'Você já faz parte de um casal. Saia dele nas Configurações para entrar em outro.', kind: 'invite' },
   sem_casal: { msg: 'Você ainda não está em um casal.', kind: 'invite' },
+  so_duas_contas: { msg: 'O Pipoca é só para vocês dois — as duas contas já existem.', kind: 'auth' },
   nao_autenticado: { msg: 'Sua sessão expirou. Entre de novo.', kind: 'auth' },
 }
 
@@ -30,7 +31,7 @@ export function toAppError(e: unknown): AppError {
     if (message.includes(code)) return new AppError(v.msg, v.kind)
   }
   if (err?.code === 'invalid_credentials' || /invalid login credentials/i.test(message)) {
-    return new AppError('E-mail ou senha incorretos.', 'auth')
+    return new AppError('Usuário ou senha incorretos.', 'auth')
   }
   if (err?.code === 'email_not_confirmed' || /email not confirmed/i.test(message)) {
     return new AppError('Essa conta ainda não foi confirmada. No painel do Supabase, confirme o usuário em Authentication → Users.', 'auth')

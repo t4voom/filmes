@@ -10,7 +10,7 @@ const field =
 
 export function LoginPage({ inviteCode }: { inviteCode?: string | null }) {
   const { signIn } = useAuth()
-  const [email, setEmail] = useState('')
+  const [usuario, setUsuario] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -18,14 +18,14 @@ export function LoginPage({ inviteCode }: { inviteCode?: string | null }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!email.trim() || !password) {
-      setError('Preencha e-mail e senha.')
+    if (!usuario.trim() || !password) {
+      setError('Preencha usuário e senha.')
       return
     }
     setLoading(true)
     setError(null)
     try {
-      await signIn(email, password)
+      await signIn(usuario, password)
     } catch (err) {
       setError(errorMessage(err))
       setLoading(false)
@@ -65,17 +65,17 @@ export function LoginPage({ inviteCode }: { inviteCode?: string | null }) {
 
       <motion.div className="relative mx-auto w-full max-w-sm px-6 pb-10" style={{ paddingBottom: 'calc(var(--safe-bottom) + 40px)' }} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }}>
         <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
-          <label className="sr-only" htmlFor="login-email">E-mail</label>
+          <label className="sr-only" htmlFor="login-usuario">Usuário</label>
           <input
-            id="login-email"
-            type="email"
-            inputMode="email"
+            id="login-usuario"
+            type="text"
             autoComplete="username"
             autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
-            placeholder="seu@email.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Usuário"
+            value={usuario}
+            onChange={(e) => setUsuario(e.target.value)}
             className={field}
             aria-invalid={!!error}
           />
@@ -110,7 +110,7 @@ export function LoginPage({ inviteCode }: { inviteCode?: string | null }) {
             {loading ? <><Loader2 size={18} className="animate-spin" /> Entrando…</> : 'Entrar'}
           </Button>
         </form>
-        <p className="mt-4 text-center text-xs text-subtle">Só vocês dois têm conta aqui. Esqueceu a senha? Dá pra redefinir no painel do Supabase.</p>
+        <p className="mt-4 text-center text-xs text-subtle">Só vocês dois têm conta aqui. 🍿</p>
       </motion.div>
     </main>
   )

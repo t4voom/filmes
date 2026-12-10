@@ -12,7 +12,7 @@ Feito como PWA (instala no celular como app), em português, com visual escuro d
 
 | | |
 |---|---|
-| 🔐 **Login com e-mail e senha** | Só as duas contas de vocês (o cadastro público fica fechado). Perfil com nome, cor e emoji |
+| 🔐 **Login com usuário e senha** | O banco aceita só 2 contas, já pareadas no casal. Perfil com nome, cor e emoji |
 | 💑 **Casal** | Um cria e manda o código/link, o outro entra. Exatamente 2 pessoas |
 | 📚 **Listas** | Minhas e do casal: *Quero ver*, *Assistindo*, *Já vi*. Listas personalizadas com emoji e cor. Filtros, ordenação, grade ou lista, tempo real |
 | ⭐ **Notas** | 0,5 a 5 estrelas, comentário, favorito ❤️. Lado a lado com média do casal e nota do TMDB. Aviso “vocês discordaram feio nesse 😅”. Histórico de “vi de novo” |
@@ -53,7 +53,7 @@ Funciona offline para **ver** as listas (as mudanças precisam de internet).
 ## Instalar no celular
 
 **Android (Chrome)**
-1. Abra https://t4voom.github.io/filmes/ e entre com seu e-mail e senha.
+1. Abra https://t4voom.github.io/filmes/ e entre com seu usuário e senha.
 2. Toque no menu **⋮** → **Instalar app** (ou **Adicionar à tela inicial**).
 3. O Pipoca aparece como app, em tela cheia, com o ícone de pipoca.
 
@@ -116,7 +116,7 @@ npm run shots -- http://localhost:5173/filmes/ shots / /listas /sortear /estatis
 ## Como é feito
 
 - **Front:** Vite + React + TypeScript, Tailwind (tokens em `src/styles/tokens.ts`), Framer Motion, TanStack Query (com cache no IndexedDB para offline), Recharts, vite-plugin-pwa.
-- **Back:** Supabase: Auth (e-mail e senha, cadastro fechado), Postgres com **RLS em todas as tabelas**, Realtime, e a Edge Function `tmdb` (proxy com cache; a chave fica só lá).
+- **Back:** Supabase: Auth (usuário e senha, banco limitado a 2 contas), Postgres com **RLS em todas as tabelas**, Realtime, e a Edge Function `tmdb` (proxy com cache; a chave fica só lá).
 - **Rotas:** `HashRouter` (`#/listas`, `#/titulo/movie-550`…), então o GitHub Pages não precisa de configuração de rotas. O deploy também copia `index.html` para `404.html` por garantia.
 
 ```

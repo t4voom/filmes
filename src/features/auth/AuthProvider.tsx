@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { loginEmail } from '@/lib/login'
 import { supabase, supabaseConfigured } from '@/lib/supabase'
 import { queryClient } from '@/data/queryClient'
 import { del } from 'idb-keyval'
@@ -7,7 +8,7 @@ import { del } from 'idb-keyval'
 interface AuthState {
   session: Session | null
   loading: boolean
-  signIn: (email: string, password: string) => Promise<void>
+  signIn: (usuario: string, password: string) => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -38,8 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       loading,
-      async signIn(email, password) {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
+      async signIn(usuario, password) {
+        const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(usuario), password })
         if (error) throw error
       },
       async signOut() {
