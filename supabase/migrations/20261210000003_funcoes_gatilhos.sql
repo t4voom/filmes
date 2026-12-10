@@ -295,7 +295,7 @@ do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     alter publication supabase_realtime add table
-      public.list_items, public.ratings, public.series_progress, public.activity,
+      public.list_items, public.ratings, public.watch_sessions, public.series_progress, public.activity,
       public.swipe_sessions, public.swipe_votes, public.swipe_matches,
       public.custom_lists, public.custom_list_items, public.couple_members, public.profiles;
   end if;

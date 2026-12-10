@@ -14,7 +14,8 @@
     "gen:types": "supabase gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" --schema public > src/types/database.ts",
     "build:sql": "node scripts/build-setup-sql.mjs",
     "icons": "node scripts/generate-icons.mjs",
-    "deploy:function": "supabase functions deploy tmdb"
+    "deploy:function": "supabase functions deploy tmdb",
+    "shots": "node e2e/shoot.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
