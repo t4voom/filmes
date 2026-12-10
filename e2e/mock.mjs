@@ -170,6 +170,14 @@ export async function installMocks(context, { userId = F.ME, solo = false, logge
       if (req.method() === 'POST') {
         const created = items.map((i) => ({ id: `new-${Math.random().toString(36).slice(2)}`, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...i }))
         db[table] = [...rows, ...created]
+        if (table === 'swipe_votes') {
+          // simula o gatilho detect_swipe_match
+          for (const v of created) {
+            if (v.liked && db.swipe_votes.some((o) => o.session_id === v.session_id && o.title_id === v.title_id && o.user_id !== v.user_id && o.liked)) {
+              db.swipe_matches = [...db.swipe_matches, { session_id: v.session_id, title_id: v.title_id, created_at: new Date().toISOString() }]
+            }
+          }
+        }
         return json(single ? created[0] : created, 201)
       }
       if (req.method() === 'PATCH') {

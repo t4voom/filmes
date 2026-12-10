@@ -136,6 +136,10 @@ export const activity = [
   a(PARTNER, 'favorited', 'tv-94605', {}, 790),
 ]
 
-export const swipe_sessions = []
-export const swipe_votes = []
+const SW_IDS = ['movie-693134', 'movie-1000837', 'movie-313369', 'movie-545611', 'movie-1022789', 'movie-447365', 'movie-129']
+export const swipe_sessions = [
+  { id: 'sw-1', couple_id: COUPLE, created_by: PARTNER, status: 'ativa', source: 'couple', filters: {}, title_ids: SW_IDS, created_at: ago(3), ended_at: null },
+]
+// a parceira já votou nos 4 primeiros (curtiu o 1º e o 3º)
+export const swipe_votes = SW_IDS.slice(0, 4).map((t, i) => ({ session_id: 'sw-1', user_id: PARTNER, title_id: t, liked: i % 2 === 0, created_at: ago(2) }))
 export const swipe_matches = []
