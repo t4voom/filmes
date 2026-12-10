@@ -1,0 +1,27 @@
+# dependências e build
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+coverage/
+
+# segredos e variáveis locais (NUNCA comitar)
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/functions/.env
+supabase/.temp/
+supabase/.branches/
+
+# editores / sistema
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+npm-debug.log*
+
+# playwright / testes
+test-results/
+playwright-report/

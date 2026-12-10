@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#2a1416"/>
+      <stop offset="1" stop-color="#08080a"/>
+    </radialGradient>
+    <linearGradient id="kernel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e7"/>
+      <stop offset="1" stop-color="#ffd27a"/>
+    </linearGradient>
+    <clipPath id="bucket"><path d="M136 214h240l-30 228a24 24 0 0 1-24 21H190a24 24 0 0 1-24-21z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="url(#kernel)">
+    <circle cx="176" cy="196" r="44"/>
+    <circle cx="236" cy="160" r="50"/>
+    <circle cx="300" cy="170" r="48"/>
+    <circle cx="346" cy="206" r="38"/>
+    <circle cx="268" cy="118" r="38"/>
+    <circle cx="206" cy="120" r="30"/>
+  </g>
+  <g clip-path="url(#bucket)">
+    <rect x="120" y="200" width="280" height="280" fill="#ff3b3b"/>
+    <g fill="#fff3ea">
+      <path d="M176 200h40l-6 280h-40z"/>
+      <path d="M254 200h40l6 280h-40z"/>
+      <path d="M332 200h40l22 280h-40z"/>
+    </g>
+  </g>
+  <rect x="126" y="206" width="260" height="22" rx="11" fill="#ff5a4e"/>
+</svg>
