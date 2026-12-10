@@ -1,18 +1,24 @@
 import { PGlite } from '@electric-sql/pglite'
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const here = new URL('.', import.meta.url).pathname
 const migrationsDir = join(here, '..', 'migrations')
 
-/** Cria um Postgres em memória com o shim do Supabase + todas as migrations. */
-export async function createTestDb() {
-  const db = new PGlite()
+/**
+ * Cria um Postgres em memória com o shim do Supabase + todas as migrations.
+ * Os testes de RLS precisam de mais de 2 contas, então por padrão o limite
+ * de 2 contas fica desligado; `{ limiteDuasContas: true }` liga.
+ */
+export async function createTestDb({ limiteDuasContas = false } = {}) {
+  const db = new PGlite({ extensions: { pgcrypto } })
   await db.exec(await readFile(join(here, 'supabase-shim.sql'), 'utf8'))
   const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort()
   for (const f of files) {
     await db.exec(await readFile(join(migrationsDir, f), 'utf8'))
   }
+  if (!limiteDuasContas) await db.exec('alter table auth.users disable trigger limita_duas_contas')
   return db
 }
 
