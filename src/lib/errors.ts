@@ -29,6 +29,15 @@ export function toAppError(e: unknown): AppError {
   for (const [code, v] of Object.entries(known)) {
     if (message.includes(code)) return new AppError(v.msg, v.kind)
   }
+  if (err?.code === 'invalid_credentials' || /invalid login credentials/i.test(message)) {
+    return new AppError('E-mail ou senha incorretos.', 'auth')
+  }
+  if (err?.code === 'email_not_confirmed' || /email not confirmed/i.test(message)) {
+    return new AppError('Essa conta ainda não foi confirmada. No painel do Supabase, confirme o usuário em Authentication → Users.', 'auth')
+  }
+  if (err?.status === 429 || /rate limit|too many requests/i.test(message)) {
+    return new AppError('Muitas tentativas seguidas. Espere um minutinho e tente de novo.', 'auth')
+  }
   if (err?.status === 401 || /jwt|token.*expired|refresh token|not authenticated/i.test(message) || err?.code === 'PGRST301') {
     return new AppError('Sua sessão expirou. Entre de novo.', 'auth')
   }

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BarChart3, ChevronRight, Download, LogOut, Sparkles, UserMinus } from 'lucide-react'
+import { BarChart3, ChevronRight, Download, KeyRound, LogOut, Sparkles, UserMinus } from 'lucide-react'
 import { Page, PageHeader } from '@/components/layout/Page'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,8 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { CoupleSetup } from '@/features/couple/CoupleSetup'
 import { InviteCard } from '@/features/couple/InviteCard'
 import { downloadText, libraryCsv } from '@/lib/csv'
+import { errorMessage } from '@/lib/errors'
+import { supabase } from '@/lib/supabase'
 import { COMMON_PROVIDERS, img, tmdb, type ProviderInfo } from '@/lib/tmdb'
 import { cn } from '@/lib/utils'
 import { ColorPicker, EmojiPicker, TextField } from './ProfileFields'
@@ -177,11 +179,52 @@ function ProvidersSection() {
   )
 }
 
+function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [pass, setPass] = useState('')
+  const [again, setAgain] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const close = () => {
+    setPass('')
+    setAgain('')
+    setError(null)
+    onClose()
+  }
+  const save = async () => {
+    if (pass.length < 6) return setError('A senha precisa ter pelo menos 6 caracteres.')
+    if (pass !== again) return setError('As duas senhas não são iguais.')
+    setBusy(true)
+    setError(null)
+    const { error: err } = await supabase.auth.updateUser({ password: pass })
+    setBusy(false)
+    if (err) return setError(/same|different from the old/i.test(err.message) ? 'A senha nova precisa ser diferente da atual.' : errorMessage(err))
+    toast.success('Senha trocada! 🔑')
+    close()
+  }
+  return (
+    <Sheet open={open} onClose={close} title="Trocar senha">
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save()
+        }}
+      >
+        <TextField label="Senha nova" type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} />
+        <TextField label="Repita a senha nova" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
+        {error && <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
+        <Button type="submit" variant="accent" size="lg" className="mt-2" disabled={busy}>Salvar senha</Button>
+      </form>
+    </Sheet>
+  )
+}
+
 export default function SettingsPage() {
   const me = useMeData()
   const navigate = useNavigate()
   const { signOut } = useAuth()
   const { data: lib = emptyLibrary } = useLibrary()
+  const [passOpen, setPassOpen] = useState(false)
 
   const exportCsv = () => {
     const csv = libraryCsv({ meId: me.userId, partnerId: me.partner?.id ?? null, partnerName: me.partner?.display_name ?? null, ...lib })
@@ -200,6 +243,7 @@ export default function SettingsPage() {
           <Row icon={<BarChart3 size={18} />} label="Estatísticas" to="/estatisticas" />
           <Row icon={<Sparkles size={18} />} label="Retrospectiva" to="/retrospectiva" />
           <Row icon={<Download size={18} />} label="Exportar tudo em planilha (CSV)" onClick={exportCsv} />
+          <Row icon={<KeyRound size={18} />} label="Trocar senha" onClick={() => setPassOpen(true)} />
           <Row
             icon={<LogOut size={18} />}
             label="Sair da conta"
@@ -210,6 +254,7 @@ export default function SettingsPage() {
             }}
           />
         </section>
+        <PasswordSheet open={passOpen} onClose={() => setPassOpen(false)} />
         <footer className="px-2 pb-4 pt-2 text-center text-xs leading-relaxed text-subtle">
           <p>Pipoca 🍿 · feito para assistir a dois</p>
           <p className="mt-1">Dados de filmes e séries: TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p>

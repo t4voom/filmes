@@ -19,7 +19,7 @@ Depois simula 5 pessoas (Ana + Bia num casal, Caio + Duda em outro, Eva sozinha)
 
 ## Manual (no projeto real do Supabase)
 
-1. Crie duas contas Google de teste (A e B) e uma terceira (C).
+1. Em **Authentication → Users**, crie três contas de teste (A, B e C) com **Auto Confirm User**.
 2. A cria um casal no app e B entra com o código. C cria outro casal.
 3. No SQL Editor do Supabase, simule a pessoa C:
    ```sql

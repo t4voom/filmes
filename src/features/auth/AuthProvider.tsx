@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { authRedirectUrl, supabase, supabaseConfigured } from '@/lib/supabase'
+import { supabase, supabaseConfigured } from '@/lib/supabase'
 import { queryClient } from '@/data/queryClient'
 import { del } from 'idb-keyval'
 
 interface AuthState {
   session: Session | null
   loading: boolean
-  signInWithGoogle: () => Promise<void>
+  signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -22,7 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoading(false)
-      // limpa o ?code= do retorno do Google, mantendo a rota do HashRouter
+      // limpa o ?code= de links do Supabase (ex.: recuperação de senha), mantendo a rota do HashRouter
       if (window.location.search.includes('code=')) {
         window.history.replaceState(null, '', window.location.pathname + window.location.hash)
       }
@@ -38,11 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       loading,
-      async signInWithGoogle() {
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo: authRedirectUrl(), queryParams: { prompt: 'select_account' } },
-        })
+      async signIn(email, password) {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
         if (error) throw error
       },
       async signOut() {

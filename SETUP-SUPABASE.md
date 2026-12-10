@@ -3,7 +3,7 @@
 O Supabase é o "back-end" do Pipoca: guarda as contas, listas, notas e faz as atualizações em tempo
 real. Tudo cabe no **plano grátis**. Separe uns 30 minutos. Você vai precisar de:
 
-- uma conta Google (a mesma que você vai usar no app serve);
+- os e-mails de vocês dois (para criar as contas);
 - a chave do TMDB (veja [SETUP-TMDB.md](./SETUP-TMDB.md));
 - um computador com [Node.js](https://nodejs.org) instalado (só para o passo 6).
 
@@ -56,51 +56,43 @@ npx supabase db push
 (`db push` pede a senha do banco do passo 1.)
 </details>
 
-## 3. Configurar o login com Google — parte Google Cloud
+## 3. Criar as duas contas (login com e-mail e senha)
 
-1. Acesse <https://console.cloud.google.com> e entre com sua conta Google.
-2. No topo, clique no seletor de projetos → **New project** → nome `Pipoca` → **Create**. Selecione
-   o projeto criado.
-3. Menu ☰ → **APIs & Services** → **OAuth consent screen** (em algumas contas aparece como
-   **Google Auth Platform**). Clique em **Get started** e preencha:
-   - **App name**: `Pipoca`
-   - **User support email**: seu e-mail
-   - **Audience**: **External**
-   - **Contact information**: seu e-mail
-   - Aceite e clique em **Create**.
-4. Ainda nessa área, vá em **Audience** (Público-alvo):
-   - Enquanto o app estiver em **Testing**, só e-mails cadastrados conseguem entrar. Em
-     **Test users** → **Add users**, adicione **o seu e-mail e o da sua namorada**.
-   - (Opcional) Clique em **Publish app** para qualquer conta Google conseguir entrar. Como o
-     Pipoca só pede nome, e-mail e foto, o Google não exige verificação.
-5. Vá em **Clients** (ou **Credentials** → **Create credentials** → **OAuth client ID**):
-   - **Application type**: **Web application**
-   - **Name**: `Pipoca Web`
-   - **Authorized JavaScript origins** → **Add URI**:
-     - `https://t4voom.github.io`
-     - `http://localhost:5173`
-   - **Authorized redirect URIs** → **Add URI**:
-     - `https://SEU-ID.supabase.co/auth/v1/callback`  ← troque `SEU-ID` pelo Project ID
-   - Clique em **Create**.
-6. Vai aparecer o **Client ID** e o **Client secret**. Copie os dois (dá pra ver de novo depois).
+O Pipoca é só de vocês dois, então o login é por e-mail e senha, com as contas criadas por você
+aqui no painel. Ninguém mais consegue se cadastrar.
 
-## 4. Configurar o login com Google — parte Supabase
+1. No menu da esquerda, abra **Authentication** → **Users**.
+2. Clique em **Add user** → **Create new user** e preencha:
+   - **Email**: o seu e-mail
+   - **Password**: uma senha (mínimo 6 caracteres; anote no gerenciador de senhas do celular)
+   - Deixe marcado **Auto Confirm User**
+   - Clique em **Create user**.
+3. Repita para a conta dela (e-mail e senha dela).
 
-1. No Supabase, vá em **Authentication** → **Sign In / Providers** (em versões antigas:
-   **Providers**).
-2. Clique em **Google**, ligue **Enable Sign in with Google** e cole:
-   - **Client ID**: o do passo 3.6
-   - **Client Secret**: o do passo 3.6
-3. Clique em **Save**.
-4. Agora vá em **Authentication** → **URL Configuration**:
+> 🔒 As senhas ficam só com vocês. Não mande senha para ninguém (nem para o Claude).
+
+## 4. Fechar o cadastro e ajustar o endereço
+
+1. **Authentication** → **Sign In / Providers** (em versões antigas: **Providers**):
+   - **Email** deve estar **ligado** (já vem ligado).
+   - Desligue **Allow new users to sign up** e clique em **Save**. Assim só as duas contas
+     que você criou conseguem entrar.
+2. **Authentication** → **URL Configuration**:
    - **Site URL**: `https://t4voom.github.io/filmes/`
-   - **Redirect URLs** → **Add URL**, adicione as duas:
-     - `https://t4voom.github.io/filmes/**`
-     - `http://localhost:5173/filmes/**`
    - Clique em **Save**.
 
-> 💡 Se o login voltar para uma página errada ou der "redirect_uri_mismatch", quase sempre é um
-> endereço digitado diferente nos passos 3.5 ou 4.4. Confira barra no final, `https` e o Project ID.
+**Trocar a senha:** dentro do app, em **Configurações → Trocar senha**.
+
+**Esqueceu a senha?** No **SQL Editor**, rode (trocando o e-mail e a senha nova):
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('SENHA-NOVA', extensions.gen_salt('bf'))
+where email = 'email.da.pessoa@exemplo.com';
+```
+
+Deve aparecer **Success. 1 row affected**. Depois apague a query do editor (ela tem a senha) e,
+se quiser, troque de novo pelo app.
 
 ## 5. Pegar a URL e a chave pública do projeto
 
@@ -172,12 +164,12 @@ O `login` abre o navegador para autorizar. Se o `deploy` reclamar de Docker, rod
 
 ### Conferindo
 
-Em **Edge Functions** a função `tmdb` deve aparecer como **Active**. Abra o app, entre com o Google e
+Em **Edge Functions** a função `tmdb` deve aparecer como **Active**. Abra o app, entre com seu e-mail e senha e
 veja se a tela inicial carrega os pôsteres "Em alta". Problemas? Veja **Edge Functions → tmdb → Logs**.
 
 ## 7. Testar tudo
 
-1. Abra `https://t4voom.github.io/filmes/` no celular e entre com o Google.
+1. Abra `https://t4voom.github.io/filmes/` no celular e entre com seu e-mail e senha.
 2. Crie o casal (Configurações → Casal ou na tela de boas-vindas) e mande o link/código para ela.
 3. Ela entra com a conta dela e usa o código. Pronto: vocês já estão pareados! 💑
 
@@ -185,9 +177,8 @@ veja se a tela inicial carrega os pôsteres "Em alta". Problemas? Veja **Edge Fu
 
 | Sintoma | O que fazer |
 |---|---|
-| "Error 400: redirect_uri_mismatch" no Google | O endereço do passo 3.5 tem que ser exatamente `https://SEU-ID.supabase.co/auth/v1/callback`. |
-| "Access blocked: app not verified / not a test user" | Adicione o e-mail em **Test users** (passo 3.4) ou publique o app. |
-| Depois do login volta pra `localhost:3000` | Faltou o **Site URL** / **Redirect URLs** do passo 4.4. |
+| "E-mail ou senha incorretos." | Confira o e-mail em **Authentication → Users**. Se esqueceu a senha, veja o fim do passo 4. |
+| "Essa conta ainda não foi confirmada" | Faltou marcar **Auto Confirm User** (passo 3). Nos **⋯** do usuário, confirme o e-mail. |
 | Site publicado diz "Supabase não configurado" | Faltam as variables do passo 5 ou não rodou o deploy de novo. |
 | "Não foi possível falar com o TMDB" | Secret `TMDB_API_KEY` faltando ou função não publicada (passo 6). |
 | Lista do casal não atualiza na hora | Confira em **Database → Publications → supabase_realtime** se as tabelas estão marcadas. |

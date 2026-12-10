@@ -148,6 +148,12 @@ export async function installMocks(context, { userId = F.ME, solo = false, logge
     const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) })
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
 
+    if (url.pathname.startsWith('/auth/v1/token') && url.searchParams.get('grant_type') === 'password') {
+      // senha "errada" simula credenciais inválidas; qualquer outra entra
+      const body = req.postDataJSON() ?? {}
+      if (body.password === 'errada') return json({ code: 'invalid_credentials', error_code: 'invalid_credentials', msg: 'Invalid login credentials', message: 'Invalid login credentials' }, 400)
+      return json(fakeSession(userId))
+    }
     if (url.pathname.startsWith('/auth/v1/user')) return json(fakeSession(userId).user)
     if (url.pathname.startsWith('/auth/v1/')) return json({})
     if (url.pathname.startsWith('/functions/v1/tmdb')) return json(tmdbResponse(req.postDataJSON()))

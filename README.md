@@ -12,7 +12,7 @@ Feito como PWA (instala no celular como app), em português, com visual escuro d
 
 | | |
 |---|---|
-| 🔐 **Login com Google** | Perfil com nome, foto, cor e emoji |
+| 🔐 **Login com e-mail e senha** | Só as duas contas de vocês (o cadastro público fica fechado). Perfil com nome, cor e emoji |
 | 💑 **Casal** | Um cria e manda o código/link, o outro entra. Exatamente 2 pessoas |
 | 📚 **Listas** | Minhas e do casal: *Quero ver*, *Assistindo*, *Já vi*. Listas personalizadas com emoji e cor. Filtros, ordenação, grade ou lista, tempo real |
 | ⭐ **Notas** | 0,5 a 5 estrelas, comentário, favorito ❤️. Lado a lado com média do casal e nota do TMDB. Aviso “vocês discordaram feio nesse 😅”. Histórico de “vi de novo” |
@@ -31,7 +31,7 @@ Funciona offline para **ver** as listas (as mudanças precisam de internet).
 
 ## Primeira vez? Siga nesta ordem
 
-1. **[SETUP-SUPABASE.md](SETUP-SUPABASE.md)**: criar o banco, rodar o SQL, ligar o login com Google.
+1. **[SETUP-SUPABASE.md](SETUP-SUPABASE.md)**: criar o banco, rodar o SQL e criar as duas contas.
 2. **[SETUP-TMDB.md](SETUP-TMDB.md)**: pegar a chave do TMDB e publicar a função que conversa com ele.
 3. **GitHub** (abaixo): colocar a URL e a anon key do Supabase e ligar o GitHub Pages.
 
@@ -53,14 +53,14 @@ Funciona offline para **ver** as listas (as mudanças precisam de internet).
 ## Instalar no celular
 
 **Android (Chrome)**
-1. Abra https://t4voom.github.io/filmes/ e entre com o Google.
+1. Abra https://t4voom.github.io/filmes/ e entre com seu e-mail e senha.
 2. Toque no menu **⋮** → **Instalar app** (ou **Adicionar à tela inicial**).
 3. O Pipoca aparece como app, em tela cheia, com o ícone de pipoca.
 
 **iPhone (Safari)**
 1. Abra o link **no Safari** (no Chrome do iPhone não dá para instalar).
 2. Toque em **Compartilhar** (o quadrado com a setinha) → **Adicionar à Tela de Início** → **Adicionar**.
-3. Abra pelo ícone. Se o login com Google abrir o Safari, conclua lá e volte para o app.
+3. Abra pelo ícone e entre de novo (o app instalado no iPhone tem login separado do Safari).
 
 ---
 
@@ -82,7 +82,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Abra http://localhost:5173/filmes/. Para o login com Google funcionar localmente, adicione `http://localhost:5173/filmes/` nas *Redirect URLs* do Supabase (está no SETUP-SUPABASE.md).
+Abra http://localhost:5173/filmes/ e entre com as mesmas contas.
 
 ### Comandos
 
@@ -116,7 +116,7 @@ npm run shots -- http://localhost:5173/filmes/ shots / /listas /sortear /estatis
 ## Como é feito
 
 - **Front:** Vite + React + TypeScript, Tailwind (tokens em `src/styles/tokens.ts`), Framer Motion, TanStack Query (com cache no IndexedDB para offline), Recharts, vite-plugin-pwa.
-- **Back:** Supabase: Auth (Google, PKCE), Postgres com **RLS em todas as tabelas**, Realtime, e a Edge Function `tmdb` (proxy com cache; a chave fica só lá).
+- **Back:** Supabase: Auth (e-mail e senha, cadastro fechado), Postgres com **RLS em todas as tabelas**, Realtime, e a Edge Function `tmdb` (proxy com cache; a chave fica só lá).
 - **Rotas:** `HashRouter` (`#/listas`, `#/titulo/movie-550`…), então o GitHub Pages não precisa de configuração de rotas. O deploy também copia `index.html` para `404.html` por garantia.
 
 ```

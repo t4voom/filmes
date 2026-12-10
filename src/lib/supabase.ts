@@ -9,7 +9,7 @@ export const supabaseConfigured = Boolean(url && key)
 
 export const supabase = createClient<Database>(url || 'https://nao-configurado.supabase.co', key || 'nao-configurado', {
   auth: {
-    flowType: 'pkce', // o retorno do Google vem como ?code=, compatível com HashRouter
+    flowType: 'pkce', // links de recuperação de senha voltam como ?code=, compatível com HashRouter
     detectSessionInUrl: true,
     persistSession: true,
     autoRefreshToken: true,
@@ -17,7 +17,7 @@ export const supabase = createClient<Database>(url || 'https://nao-configurado.s
   realtime: { params: { eventsPerSecond: 10 } },
 })
 
-/** URL para onde o Google devolve após o login (respeita o caminho do GitHub Pages). */
+/** URL de retorno de links do Supabase (respeita o caminho do GitHub Pages). */
 export function authRedirectUrl() {
   return `${window.location.origin}${import.meta.env.BASE_URL}`
 }
