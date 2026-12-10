@@ -1,0 +1,6 @@
+# Configuração mínima para a Supabase CLI (npx supabase ...)
+project_id = "pipoca"
+
+[functions.tmdb]
+# Exige o token do usuário logado (a função confere de novo por dentro)
+verify_jwt = true
