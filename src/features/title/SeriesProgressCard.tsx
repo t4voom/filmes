@@ -39,11 +39,11 @@ export function useSeriesProgress(title: Title) {
   return { me, entries, scope, progress, seasons, pos }
 }
 
-export function SeriesProgressCard({ title, onFinished }: { title: Title; onFinished?: () => void }) {
+/** Ações de episódio reutilizadas no cartão e em "Continuar assistindo". */
+export function useEpisodeActions(title: Title, onFinished?: () => void) {
   const { me, entries, scope, progress, seasons, pos } = useSeriesProgress(title)
   const { setProgress } = useWatchActions()
   const { update } = useLibraryActions()
-  const [picker, setPicker] = useState(false)
   const percent = progressPercent(pos, seasons)
   const colors = scope === 'couple' ? [me.profile.color, me.partner?.color ?? me.profile.color] : [me.profile.color]
 
@@ -62,7 +62,14 @@ export function SeriesProgressCard({ title, onFinished }: { title: Title; onFini
     save(next.season, next.episode)
     if (next.finishedSeries) toast.success('Série concluída! 🏆', onFinished ? { label: 'Dar nota', onClick: onFinished } : undefined)
     else if (next.finishedSeason) toast.success(`Temporada ${next.finishedSeason} concluída 🎉`)
+    else toast.success(`${label(next)} ✓`)
   }
+  return { me, scope, seasons, pos, percent, colors, save, plusOne }
+}
+
+export function SeriesProgressCard({ title, onFinished }: { title: Title; onFinished?: () => void }) {
+  const { me, scope, seasons, pos, percent, colors, save, plusOne } = useEpisodeActions(title, onFinished)
+  const [picker, setPicker] = useState(false)
 
   const currentSeason = seasons.find((s) => s.season_number === pos.season)
 
