@@ -134,6 +134,8 @@ export const activity = [
   a(PARTNER, 'rated', 'movie-346698', { score: 5, comment: 'Amei cada segundo 💖' }, 280),
   a(ME, 'watched', 'movie-346698', { together: true }, 288),
   a(PARTNER, 'favorited', 'tv-94605', {}, 790),
+  a(ME, 'watched', 'movie-872585', { together: false, rewatch: true }, 1500),
+  a(PARTNER, 'joined', null, {}, 2000),
 ]
 
 const SW_IDS = ['movie-693134', 'movie-1000837', 'movie-313369', 'movie-545611', 'movie-1022789', 'movie-447365', 'movie-129']

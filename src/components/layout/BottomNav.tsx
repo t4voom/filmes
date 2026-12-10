@@ -1,6 +1,9 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Activity, Home, Library, Search, Shuffle } from 'lucide-react'
+import { useFeedSeen, useLatestPartnerActivity } from '@/data/activity'
+import { useMeData } from '@/data/me'
+import { hasUnread } from '@/lib/activity'
 import { cn } from '@/lib/utils'
 
 const items = [
@@ -13,6 +16,10 @@ const items = [
 
 export function BottomNav() {
   const { pathname } = useLocation()
+  const me = useMeData()
+  const latest = useLatestPartnerActivity(me.partner?.id)
+  const seen = useFeedSeen(me.userId)
+  const unread = hasUnread(latest.data, seen) && !pathname.startsWith('/atividade')
   return (
     <nav
       aria-label="Navegação principal"
@@ -27,7 +34,7 @@ export function BottomNav() {
               key={to}
               to={to}
               end={end}
-              aria-label={label}
+              aria-label={to === '/atividade' && unread ? `${label} (novidades)` : label}
               className={cn('relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-semibold transition-colors', active ? 'text-fg' : 'text-subtle')}
             >
               {active && !primary && (
@@ -38,7 +45,12 @@ export function BottomNav() {
                   <Icon size={21} strokeWidth={2.4} />
                 </span>
               ) : (
-                <Icon className="relative" size={21} strokeWidth={active ? 2.4 : 2} />
+                <span className="relative">
+                  <Icon size={21} strokeWidth={active ? 2.4 : 2} />
+                  {to === '/atividade' && unread && (
+                    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-[#141418]" />
+                  )}
+                </span>
               )}
               {!primary && <span className="relative">{label}</span>}
             </NavLink>
