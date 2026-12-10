@@ -24,7 +24,8 @@ export function toAppError(e: unknown): AppError {
   if (e instanceof AppError) return e
   if (isOffline()) return new AppError('Sem internet agora. Você pode ver suas listas, mas não dá para salvar mudanças.', 'offline')
   const err = e as { message?: string; code?: string; status?: number; name?: string } | null
-  const message = err?.message ?? String(e ?? '')
+  // objetos sem mensagem útil (ex.: um Event de imagem que falhou) não viram "[object Event]"
+  const message = typeof err?.message === 'string' ? err.message : typeof e === 'string' ? e : ''
   for (const [code, v] of Object.entries(known)) {
     if (message.includes(code)) return new AppError(v.msg, v.kind)
   }
