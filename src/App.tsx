@@ -18,7 +18,7 @@ import { Toaster } from '@/components/ui/toast'
 import { HomePage } from '@/features/home/HomePage'
 
 const SearchPage = lazy(() => import('@/features/search/SearchPage'))
-const TitlePage = lazy(() => import('@/features/title/TitlePage'))
+import TitlePage from '@/features/title/TitlePage'
 const ListsPage = lazy(() => import('@/features/lists/ListsPage'))
 const CustomListPage = lazy(() => import('@/features/lists/CustomListPage'))
 const DrawPage = lazy(() => import('@/features/draw/DrawPage'))

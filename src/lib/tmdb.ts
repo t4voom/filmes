@@ -103,7 +103,7 @@ export function parseTitleId(id: string): { type: MediaType; tmdbId: number } | 
   return m ? { type: m[1] as MediaType, tmdbId: Number(m[2]) } : null
 }
 
-type ImgSize = 'w92' | 'w154' | 'w185' | 'w342' | 'w500' | 'w780' | 'w1280' | 'original'
+type ImgSize = 'w92' | 'w154' | 'w185' | 'w300' | 'w342' | 'w500' | 'w780' | 'w1280' | 'original'
 export function img(path: string | null | undefined, size: ImgSize = 'w342') {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
 }

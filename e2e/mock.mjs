@@ -19,7 +19,7 @@ export function fakeSession(userId = F.ME) {
 const hue = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
 function posterSvg(id, wide) {
   const title = F.titles.find((t) => id.includes(t.id))?.title ?? 'Filme'
-  const h = hue(id)
+  const h = hue(id.replace(/\/w\d+/, ''))
   const [w, hgt] = wide ? [1280, 720] : [500, 750]
   const words = title.split(' ')
   const lines = []
