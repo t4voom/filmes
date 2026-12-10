@@ -55,8 +55,8 @@ describe('perfis', () => {
   })
 
   it('anônimo não vê nada', async () => {
-    const rows = await asUser(db, null, `select * from profiles`)
-    expect(rows).toHaveLength(0)
+    // sem login a API nem tem permissão na tabela (mais forte que "0 linhas")
+    await expectDenied(asUser(db, null, `select * from profiles`))
   })
 })
 
@@ -219,8 +219,8 @@ describe('títulos e cache', () => {
   it('títulos são públicos para quem está logado, mas não editáveis', async () => {
     expect(await asUser(db, EVA, `select * from titles`)).toHaveLength(3)
     await expectDenied(asUser(db, EVA, `insert into titles (id, tmdb_id, media_type, title) values ('movie-9', 9, 'movie', 'x')`))
-    expect(await asUser(db, EVA, `update titles set title = 'x' returning id`)).toHaveLength(0)
-    expect(await asUser(db, null, `select * from titles`)).toHaveLength(0)
+    await expectDenied(asUser(db, EVA, `update titles set title = 'x' returning id`))
+    await expectDenied(asUser(db, null, `select * from titles`))
   })
 
   it('cache do TMDB é inacessível para o app', async () => {
